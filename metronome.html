@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drum Practice Metronome</title>
+<style>
+:root{--bg:#f4f4f1;--card:#fff;--ink:#1b1b1b;--mute:#6b6b66;--line:#d9d9d2;--acc:#d9480f;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--card:#1d1d1d;--ink:#eee;--mute:#9a9a94;--line:#333;--acc:#ff7a3d;--on:#111;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121212;--card:#1d1d1d;--ink:#eee;--mute:#9a9a94;--line:#333;--acc:#ff7a3d;--on:#111;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:4px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.disp{text-align:center}
+#bpm{font-size:72px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+#info{color:var(--mute);font-size:14px;min-height:20px;margin-top:4px}
+#beats{display:flex;gap:8px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line)}
+.dot.on{background:var(--acc);border-color:var(--acc)}
+button{font:inherit;color:var(--ink)}
+button#go{width:100%;padding:16px;font-size:20px;font-weight:700;border:0;border-radius:12px;background:var(--acc);color:var(--on)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
+input,select,textarea{font:inherit;font-size:16px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.seg{display:flex;gap:6px;margin-bottom:10px}
+.seg button,.sm{padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.seg button{flex:1}
+.seg button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
+.row input[type=checkbox]{width:auto}
+.row label{flex-direction:row}
+#plan,#msg,#wl{font-size:13px;color:var(--mute);margin-top:10px;word-break:break-word}
+#wl{text-align:center}
+.sr{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
+.sh{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:8px}
+.sb{display:flex;gap:6px;margin-top:8px}
+.sb .sm{flex:1;padding:6px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.btns .sm{flex:1;padding:8px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Drum Practice Metronome</h1>
+
+<div class="card disp">
+  <div id="bpm">60</div>
+  <div id="info">Stopped</div>
+  <div id="beats"></div>
+  <button id="go">Start</button>
+</div>
+
+<div class="card">
+  <div class="seg">
+    <button id="mfixed" data-mode="fixed" class="sel">Fixed</button>
+    <button id="mpyr" data-mode="pyr">Pyramid</button>
+    <button id="mroutine" data-mode="routine">Routine</button>
+  </div>
+  <div class="grid">
+    <label data-m="fixed pyr"><span id="bpmLbl">Tempo (BPM)</span><input id="tempo" type="number" min="20" max="300" value="60"></label>
+    <label data-m="fixed">Bars (0 = endless)<input id="bars" type="number" min="0" max="999" value="8"></label>
+    <label data-m="pyr">Peak BPM<input id="peak" type="number" min="20" max="300" value="120"></label>
+    <label data-m="pyr">Step (BPM)<input id="step" type="number" min="1" max="100" value="10"></label>
+    <label data-m="pyr">Bars per step<input id="bps" type="number" min="1" max="99" value="4"></label>
+    <label>Beats per bar<input id="bpb" type="number" min="1" max="16" value="4"></label>
+  </div>
+  <div class="row" data-m="pyr routine"><input id="loop" type="checkbox"><label for="loop">Repeat until stopped</label></div>
+  <div id="plan"></div>
+</div>
+
+<div class="card" data-m="routine">
+  <div id="segs"></div>
+  <button class="sm" id="addSeg" style="width:100%">Add segment</button>
+  <div id="speechNote" class="hide" style="font-size:13px;margin-top:8px;color:var(--mute)">Speech synthesis is not supported by this browser. Announcements will be skipped.</div>
+</div>
+
+<div class="card" data-m="routine">
+  <div class="grid">
+    <label>Routine name<input id="rname" placeholder="e.g. Rudiment warm-up"></label>
+    <label>Saved routines<select id="rlist"></select></label>
+  </div>
+  <div class="btns">
+    <button class="sm" id="rsave">Save</button>
+    <button class="sm" id="rload">Load</button>
+    <button class="sm" id="rdel">Delete</button>
+    <button class="sm" id="rexp">Export</button>
+    <button class="sm" id="rimp">Import</button>
+  </div>
+  <textarea id="json" rows="3" class="hide" style="margin-top:8px" placeholder="Routine JSON"></textarea>
+  <div id="msg"></div>
+</div>
+
+<div class="card">
+  <div class="grid">
+    <label>Click tone
+      <select id="tone">
+        <option value="click">Click</option><option value="beep">Beep</option><option value="wood">Woodblock</option><option value="hat">Hi-hat</option><option value="bell">Cowbell</option>
+      </select></label>
+    <label>Bar start tone
+      <select id="btone">
+        <option value="auto">Same tone, higher pitch</option><option value="click">Click</option><option value="beep">Beep</option><option value="wood">Woodblock</option><option value="hat">Hi-hat</option><option value="bell">Cowbell</option>
+      </select></label>
+  </div>
+  <label style="margin-top:10px">Volume (clicks and speech)<input id="vol" type="range" min="0" max="1" step="0.05" value="0.8"></label>
+</div>
+<div id="wl"></div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const LEAD = 1.6;
+let mode = 'fixed', ctx, master, timer, raf, running = false, finished = false;
+let nextTime = 0, beat = 0, barInStep = 0, stepIdx = 0, steps = [], queue = [], speakQ = [], endTime = 0, barCount = 0, wake = null;
+let segs = [
+  {say:'Single', kind:'fixed', bpm:80, bars:8, peak:120, step:10, bps:4},
+  {say:'Doubles', kind:'fixed', bpm:80, bars:8, peak:120, step:10, bps:4}
+];
+
+const KINDS = {click:{type:'square',f:[1000,1700],d:.03}, beep:{type:'sine',f:[800,1200],d:.09}, wood:{type:'triangle',f:[700,1100],d:.06}, bell:{type:'square',f:[560,840],d:.2}};
+const clamp = (v, lo, hi, def) => { v = parseInt(v, 10); return isNaN(v) ? def : Math.min(hi, Math.max(lo, v)); };
+const num = (id, lo, hi, def) => clamp($(id).value, lo, hi, def);
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const loopOn = () => mode !== 'fixed' && $('loop').checked;
+
+function levels(s, p, st){
+  const up = [];
+  for (let v = s; v < p; v += st) up.push(v);
+  up.push(Math.max(s, p));
+  return up.concat(up.slice(0, -1).reverse());
+}
+
+function buildSteps(){
+  if (mode === 'fixed'){
+    const n = num('bars',0,999,8);
+    return [{bpm:num('tempo',20,300,60), bars:n === 0 ? Infinity : n}];
+  }
+  if (mode === 'pyr'){
+    const b = num('bps',1,99,4);
+    return levels(num('tempo',20,300,60), num('peak',20,300,120), num('step',1,100,10)).map(v => ({bpm:v, bars:b}));
+  }
+  const out = [];
+  segs.forEach(s => {
+    const label = s.say || '';
+    const list = s.kind === 'pyr'
+      ? levels(clamp(s.bpm,20,300,60), clamp(s.peak,20,300,120), clamp(s.step,1,100,10)).map(v => ({bpm:v, bars:clamp(s.bps,1,99,4)}))
+      : [{bpm:clamp(s.bpm,20,300,60), bars:clamp(s.bars,1,999,8)}];
+    list.forEach((x, i) => { x.label = label; if (i === 0 && label) x.say = label; out.push(x); });
+  });
+  return out;
+}
+
+function updatePlan(){
+  const bpb = num('bpb',1,16,4), st = buildSteps();
+  const dots = $('beats');
+  if (dots.children.length !== bpb){
+    dots.innerHTML = '';
+    for (let i = 0; i < bpb; i++){ const d = document.createElement('div'); d.className = 'dot'; dots.appendChild(d); }
+  }
+  let t = '';
+  if (!st.length) t = 'No segments defined.';
+  else if (mode === 'fixed') t = st[0].bars === Infinity ? 'Plays until stopped.' : 'Plays ' + st[0].bars + ' bars at ' + st[0].bpm + ' BPM.';
+  else {
+    const total = st.reduce((a, x) => a + x.bars, 0);
+    t = mode === 'pyr' ? st.map(x => x.bpm).join(' > ') + '  (' + total + ' bars)' : segs.length + ' segments, ' + total + ' bars in total.';
+  }
+  $('plan').textContent = t;
+  if (!running && st.length) $('bpm').textContent = st[0].bpm;
+}
+
+function setMode(m){
+  mode = m;
+  document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('sel', b.dataset.mode === m));
+  document.querySelectorAll('[data-m]').forEach(e => e.classList.toggle('hide', !e.dataset.m.split(' ').includes(m)));
+  $('bpmLbl').textContent = m === 'pyr' ? 'Start BPM' : 'Tempo (BPM)';
+  updatePlan();
+}
+
+/* Routine segment editor */
+function renderSegs(){
+  $('segs').innerHTML = segs.map((s, i) => `
+  <div class="sr" data-i="${i}">
+    <div class="sh">
+      <input data-k="say" placeholder="Announcement (spoken)" value="${esc(s.say)}">
+      <select data-k="kind"><option value="fixed"${s.kind==='fixed'?' selected':''}>Fixed</option><option value="pyr"${s.kind==='pyr'?' selected':''}>Pyramid</option></select>
+    </div>
+    <div class="g4">
+      <label>${s.kind==='pyr'?'Start BPM':'BPM'}<input type="number" data-k="bpm" value="${esc(s.bpm)}"></label>
+      ${s.kind==='pyr'
+        ? `<label>Peak<input type="number" data-k="peak" value="${esc(s.peak)}"></label><label>Step<input type="number" data-k="step" value="${esc(s.step)}"></label><label>Bars/step<input type="number" data-k="bps" value="${esc(s.bps)}"></label>`
+        : `<label>Bars<input type="number" data-k="bars" value="${esc(s.bars)}"></label>`}
+    </div>
+    <div class="sb"><button class="sm" data-a="up">Up</button><button class="sm" data-a="down">Down</button><button class="sm" data-a="dup">Copy</button><button class="sm" data-a="del">Remove</button></div>
+  </div>`).join('');
+  updatePlan();
+}
+$('segs').addEventListener('input', e => {
+  const r = e.target.closest('.sr'); if (!r || !e.target.dataset.k) return;
+  const k = e.target.dataset.k, i = +r.dataset.i;
+  segs[i][k] = e.target.type === 'number' ? e.target.value : e.target.value;
+  if (k === 'kind') renderSegs(); else updatePlan();
+});
+$('segs').addEventListener('click', e => {
+  const a = e.target.dataset.a, r = e.target.closest('.sr'); if (!a || !r) return;
+  const i = +r.dataset.i;
+  if (a === 'del') segs.splice(i, 1);
+  else if (a === 'dup') segs.splice(i + 1, 0, {...segs[i]});
+  else if (a === 'up' && i > 0) [segs[i-1], segs[i]] = [segs[i], segs[i-1]];
+  else if (a === 'down' && i < segs.length - 1) [segs[i+1], segs[i]] = [segs[i], segs[i+1]];
+  renderSegs();
+});
+$('addSeg').onclick = () => { const l = segs[segs.length - 1] || {}; segs.push({say:'', kind:l.kind||'fixed', bpm:l.bpm||80, bars:l.bars||8, peak:l.peak||120, step:l.step||10, bps:l.bps||4}); renderSegs(); };
+
+/* Audio */
+function noiseBuf(){
+  const len = ctx.sampleRate * 0.1, b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  return b;
+}
+function sound(kind, t, high){
+  const g = ctx.createGain(); g.connect(master);
+  const amp = high ? 1 : 0.7;
+  if (kind === 'hat'){
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf();
+    const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = high ? 6000 : 8000;
+    s.connect(f); f.connect(g);
+    g.gain.setValueAtTime(amp, t); g.gain.exponentialRampToValueAtTime(0.001, t + (high ? 0.09 : 0.05));
+    s.start(t); s.stop(t + 0.12); return;
+  }
+  const k = KINDS[kind];
+  g.gain.setValueAtTime(amp, t); g.gain.exponentialRampToValueAtTime(0.001, t + k.d);
+  const fr = k.f[high ? 1 : 0];
+  (kind === 'bell' ? [fr, fr * 1.5] : [fr]).forEach(f => {
+    const o = ctx.createOscillator(); o.type = k.type; o.frequency.value = f;
+    o.connect(g); o.start(t); o.stop(t + k.d + 0.02);
+  });
+}
+
+function speak(text){
+  try {
+    if (!('speechSynthesis' in window) || !text) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.volume = parseFloat($('vol').value);
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+function playBeat(t){
+  const tone = $('tone').value, bt = $('btone').value, s = steps[stepIdx];
+  if (beat === 0) sound(bt === 'auto' ? tone : bt, t, true); else sound(tone, t, false);
+  queue.push({t, beat, bpm:s.bpm, step:stepIdx, bars:s.bars, bar:barInStep, label:s.label});
+}
+
+function advance(){
+  const bpb = num('bpb',1,16,4);
+  nextTime += 60 / steps[stepIdx].bpm;
+  if (++beat >= bpb){
+    beat = 0; barCount++;
+    if (++barInStep >= steps[stepIdx].bars){
+      barInStep = 0; stepIdx++;
+      if (stepIdx >= steps.length){
+        if (loopOn()) stepIdx = 0; else { finished = true; endTime = nextTime; return; }
+      }
+      if (steps[stepIdx].say) speakQ.push({t:nextTime - LEAD, say:steps[stepIdx].say});
+    }
+  }
+}
+
+function scheduler(){
+  while (!finished && nextTime < ctx.currentTime + 0.12){ playBeat(nextTime); advance(); }
+}
+
+function draw(){
+  if (!running) return;
+  const now = ctx.currentTime;
+  while (speakQ.length && speakQ[0].t <= now) speak(speakQ.shift().say);
+  let ev = null;
+  while (queue.length && queue[0].t <= now) ev = queue.shift();
+  if (ev){
+    [...$('beats').children].forEach((d, i) => d.classList.toggle('on', i === ev.beat));
+    $('bpm').textContent = ev.bpm;
+    const of = ev.bars === Infinity ? '' : ' of ' + ev.bars;
+    $('info').textContent = (ev.label ? ev.label + '  |  ' : '') + 'Bar ' + (ev.bar + 1) + of + (mode === 'fixed' ? '' : '  |  Step ' + (ev.step + 1) + '/' + steps.length);
+  }
+  if (finished && now >= endTime){ stop(true); return; }
+  raf = requestAnimationFrame(draw);
+}
+
+/* Wake lock */
+async function lock(){
+  try {
+    if (!('wakeLock' in navigator)){ $('wl').textContent = 'Screen wake lock is not supported by this browser.'; return; }
+    wake = await navigator.wakeLock.request('screen');
+    $('wl').textContent = 'Screen will stay on while running.';
+    wake.addEventListener('release', () => { wake = null; });
+  } catch (e) { $('wl').textContent = 'Screen wake lock unavailable here (' + (e && e.name ? e.name : 'error') + ').'; }
+}
+function unlock(){ try { if (wake) wake.release(); } catch (e) {} wake = null; $('wl').textContent = ''; }
+document.addEventListener('visibilitychange', () => { if (running && document.visibilityState === 'visible' && !wake) lock(); });
+
+function start(){
+  steps = buildSteps();
+  if (!steps.length) return;
+  if (!ctx){ ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.connect(ctx.destination); }
+  if (ctx.state === 'suspended') ctx.resume();
+  try { if ('speechSynthesis' in window){ speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance('')); } } catch (e) {}
+  master.gain.value = parseFloat($('vol').value);
+  beat = 0; barInStep = 0; stepIdx = 0; barCount = 0; queue = []; speakQ = []; finished = false;
+  const now = ctx.currentTime;
+  if (steps[0].say){ speakQ.push({t:now + 0.1, say:steps[0].say}); nextTime = now + LEAD + 0.1; }
+  else nextTime = now + 0.1;
+  running = true;
+  $('go').textContent = 'Stop';
+  timer = setInterval(scheduler, 25);
+  raf = requestAnimationFrame(draw);
+  lock();
+}
+function stop(done){
+  running = false; clearInterval(timer); cancelAnimationFrame(raf);
+  try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+  $('go').textContent = 'Start';
+  [...$('beats').children].forEach(d => d.classList.remove('on'));
+  $('info').textContent = done ? 'Finished' : 'Stopped';
+  unlock(); updatePlan();
+}
+
+/* Save and load */
+const KEY = 'drumRoutines';
+let ref = null, store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { store = {}; }
+function readAll(){ return store; }
+async function writeAll(o){
+  store = o;
+  let lsOk = false, dbOk = false;
+  try { localStorage.setItem(KEY, JSON.stringify(o)); lsOk = true; } catch (e) {}
+  if (ref){ try { await ref.set({json:JSON.stringify(o)}); dbOk = true; } catch (e) {} }
+  return ref ? dbOk : lsOk;
+}
+async function initStore(){
+  try {
+    if (!window.routine || !routine.use) return;
+    const [db, user] = await Promise.all([routine.use('db'), routine.use('user')]);
+    if (!db || !user) return;
+    const id = await user.id();
+    if (!id) return;
+    const r = db.collection('data/users/' + id).doc('routines');
+    const snap = await r.get();
+    const d = snap.exists ? snap.data() : null;
+    let remote = {};
+    if (d && d.json) remote = JSON.parse(d.json) || {};
+    ref = r;
+    store = {...store, ...remote};
+    refreshList();
+  } catch (e) { ref = null; }
+}
+function snapshot(){ return {segs:segs.map(s => ({...s})), bpb:num('bpb',1,16,4), tone:$('tone').value, btone:$('btone').value, loop:$('loop').checked}; }
+function apply(r){
+  if (!r || !Array.isArray(r.segs)) throw new Error('bad');
+  segs = r.segs.map(s => ({say:String(s.say||''), kind:s.kind === 'pyr' ? 'pyr' : 'fixed', bpm:s.bpm||80, bars:s.bars||8, peak:s.peak||120, step:s.step||10, bps:s.bps||4}));
+  if (r.bpb) $('bpb').value = r.bpb;
+  if (r.tone) $('tone').value = r.tone;
+  if (r.btone) $('btone').value = r.btone;
+  $('loop').checked = !!r.loop;
+  renderSegs();
+}
+function refreshList(sel){
+  const names = Object.keys(readAll()).sort();
+  $('rlist').innerHTML = names.length ? names.map(n => `<option>${esc(n)}</option>`).join('') : '<option value="">(none saved)</option>';
+  if (sel) $('rlist').value = sel;
+}
+const msg = t => { $('msg').textContent = t; };
+$('rsave').onclick = async () => {
+  const n = $('rname').value.trim();
+  if (!n){ msg('Enter a routine name first.'); return; }
+  const all = readAll(); all[n] = snapshot();
+  if (await writeAll(all)){ refreshList(n); msg('Saved "' + n + (ref ? '" to your account.' : '" in this browser only.')); } else msg('Browser storage unavailable. Use Export to copy the routine instead.');
+};
+$('rload').onclick = () => {
+  const n = $('rlist').value, r = readAll()[n];
+  if (!r){ msg('No saved routine selected.'); return; }
+  try { apply(r); $('rname').value = n; msg('Loaded "' + n + '".'); } catch (e) { msg('Saved routine is invalid.'); }
+};
+$('rdel').onclick = async () => {
+  const n = $('rlist').value, all = readAll();
+  if (!all[n]){ msg('No saved routine selected.'); return; }
+  delete all[n]; await writeAll(all); refreshList(); msg('Deleted "' + n + '".');
+};
+$('rexp').onclick = () => { $('json').classList.remove('hide'); $('json').value = JSON.stringify(snapshot()); $('json').select(); msg('Routine JSON shown below. Copy it to keep a backup.'); };
+$('rimp').onclick = () => {
+  if ($('json').classList.contains('hide')){ $('json').classList.remove('hide'); msg('Paste routine JSON below, then press Import again.'); return; }
+  try { apply(JSON.parse($('json').value)); msg('Imported routine.'); } catch (e) { msg('Invalid routine JSON.'); }
+};
+
+/* Wiring */
+$('go').onclick = () => running ? stop(false) : start();
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+$('vol').oninput = () => { if (master) master.gain.value = parseFloat($('vol').value); };
+['tempo','bars','peak','step','bps','bpb'].forEach(id => $(id).addEventListener('input', () => { if (!running) updatePlan(); }));
+$('tone').onchange = () => { if (ctx && !running) sound($('tone').value, ctx.currentTime + 0.01, false); };
+if (!('speechSynthesis' in window)) $('speechNote').classList.remove('hide');
+renderSegs(); refreshList(); setMode('fixed'); initStore();
+</script>
+</body>
+</html>
