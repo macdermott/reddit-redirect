@@ -306,11 +306,34 @@ async function lock(){
 function unlock(){ try { if (wake) wake.release(); } catch (e) {} wake = null; $('wl').textContent = ''; }
 document.addEventListener('visibilitychange', () => { if (running && document.visibilityState === 'visible' && !wake) lock(); });
 
+let keep = null;
+function silentWav(){
+  const n = 8000, b = new Uint8Array(44 + n), v = new DataView(b.buffer);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) b[o + i] = s.charCodeAt(i); };
+  w(0,'RIFF'); v.setUint32(4,36+n,true); w(8,'WAVEfmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,8000,true); v.setUint32(28,8000,true); v.setUint16(32,1,true); v.setUint16(34,8,true); w(36,'data'); v.setUint32(40,n,true);
+  b.fill(128, 44);
+  let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return 'data:audio/wav;base64,' + btoa(s);
+}
+function setupAudio(){
+  /* iOS: use the media playback session so the silent switch is ignored and output follows Bluetooth */
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  try {
+    if (!keep){ keep = new Audio(silentWav()); keep.loop = true; keep.setAttribute('playsinline', ''); }
+    const p = keep.play(); if (p && p.catch) p.catch(() => {});
+  } catch (e) {}
+  /* a fresh context picks up the current output device (for example a newly connected speaker) */
+  try { if (ctx) ctx.close(); } catch (e) {}
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  master = ctx.createGain(); master.connect(ctx.destination);
+  ctx.onstatechange = () => { if (running && ctx && ctx.state !== 'running' && ctx.state !== 'closed') { try { ctx.resume(); } catch (e) {} } };
+}
 function start(){
   steps = buildSteps();
   if (!steps.length) return;
-  if (!ctx){ ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.connect(ctx.destination); }
-  if (ctx.state === 'suspended') ctx.resume();
+  setupAudio();
+  if (ctx.state !== 'running') ctx.resume();
   try { if ('speechSynthesis' in window){ speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance('')); } } catch (e) {}
   master.gain.value = parseFloat($('vol').value);
   beat = 0; barInStep = 0; stepIdx = 0; barCount = 0; queue = []; speakQ = []; finished = false;
@@ -329,7 +352,7 @@ function stop(done){
   $('go').textContent = 'Start';
   [...$('beats').children].forEach(d => d.classList.remove('on'));
   $('info').textContent = done ? 'Finished' : 'Stopped';
-  unlock(); updatePlan();
+  unlock(); if (keep) keep.pause(); updatePlan();
 }
 
 /* Save and load */
