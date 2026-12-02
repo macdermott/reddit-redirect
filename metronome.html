@@ -10,53 +10,71 @@
 <meta name="apple-mobile-web-app-title" content="Metronome">
 <title>Drum Practice Metronome</title>
 <style>
-:root{--bg:#f4f4f1;--card:#fff;--ink:#1b1b1b;--mute:#6b6b66;--line:#d9d9d2;--acc:#d9480f;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--card:#1d1d1d;--ink:#eee;--mute:#9a9a94;--line:#333;--acc:#ff7a3d;--on:#111;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#121212;--card:#1d1d1d;--ink:#eee;--mute:#9a9a94;--line:#333;--acc:#ff7a3d;--on:#111;color-scheme:dark}
+:root{--bg:#f4ecdc;--card:#fffaf0;--ink:#111;--mute:#5d5a52;--line:#111;--acc:#e4002b;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141311;--card:#1e1c19;--ink:#f4ecdc;--mute:#a8a294;--line:#f4ecdc;--acc:#ff4d5e;--on:#111;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141311;--card:#1e1c19;--ink:#f4ecdc;--mute:#a8a294;--line:#f4ecdc;--acc:#ff4d5e;--on:#111;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:560px;margin:0 auto;padding:16px}
-h1{font-size:18px;margin:4px 0 12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Helvetica Neue",Arial,system-ui,sans-serif}
+.banner{background:var(--ink);color:var(--bg);text-align:center;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:9px 16px}
+main{max-width:560px;margin:0 auto;padding:18px 16px 28px}
+h1{font-size:32px;line-height:1;font-weight:900;letter-spacing:-.02em;text-transform:uppercase;margin:6px 0 16px}
+h1 em{font-style:normal;color:var(--acc)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 .disp{text-align:center}
-#bpm{font-size:72px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
-#info{color:var(--mute);font-size:14px;min-height:20px;margin-top:4px}
-#beats{display:flex;gap:8px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+#bpm{font-size:88px;font-weight:900;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#info{color:var(--mute);font-size:14px;font-weight:700;min-height:20px;margin-top:4px}
+#beats{display:flex;gap:8px;justify-content:center;margin:14px 0 10px;flex-wrap:wrap}
 .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line)}
 .dot.on{background:var(--acc);border-color:var(--acc)}
-button{font:inherit;color:var(--ink)}
-button#go{width:100%;padding:16px;font-size:20px;font-weight:700;border:0;border-radius:12px;background:var(--acc);color:var(--on)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#viz{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0 16px}
+#viz .b{width:16px;height:16px;border:2px solid var(--line);border-radius:4px}
+#viz .b.gap{margin-left:10px}
+#viz .b.p{background:var(--ink)}
+#viz .b.c{background:var(--acc);border-color:var(--acc)}
+#viz.small{gap:2px}
+#viz.small .b{width:9px;height:9px;border-width:1.5px;border-radius:2px}
+#viz.small .b.gap{margin-left:6px}
+button{font:inherit;color:var(--ink);cursor:pointer}
+button#go{width:100%;padding:16px;font-size:20px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;border:2px solid var(--line);border-radius:999px;background:var(--acc);color:var(--on)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
-input,select,textarea{font:inherit;font-size:16px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
-.seg{display:flex;gap:6px;margin-bottom:10px}
-.seg button,.sm{padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+label{display:flex;flex-direction:column;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);gap:5px}
+input,select,textarea{font:inherit;font-size:16px;font-weight:600;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
+.seg{display:flex;gap:6px;margin-bottom:12px}
+.seg button,.sm{padding:10px;border:2px solid var(--line);border-radius:999px;background:var(--bg);font-weight:800}
 .seg button{flex:1}
-.seg button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.row{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
-.row input[type=checkbox]{width:auto}
-.row label{flex-direction:row}
-#plan,#msg,#wl{font-size:13px;color:var(--mute);margin-top:10px;word-break:break-word}
+.seg button.sel{background:var(--ink);color:var(--bg)}
+.row{display:flex;align-items:center;gap:8px;margin-top:12px}
+.row input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:26px;height:26px;padding:0;margin:0;border:2px solid var(--line);border-radius:7px;background:var(--bg);display:grid;place-content:center}
+.row input[type=checkbox]:checked{background:var(--acc);border-color:var(--acc)}
+.row input[type=checkbox]:checked::after{content:"";width:6px;height:12px;border:solid var(--on);border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.row label{flex-direction:row;font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink)}
+#plan,#msg,#wl{font-size:13px;font-weight:600;color:var(--mute);margin-top:12px;word-break:break-word}
 #wl{text-align:center}
-.sr{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
+.sr{border:2px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
 .sh{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:8px}
 .sb{display:flex;gap:6px;margin-top:8px}
 .sb .sm{flex:1;padding:6px}
-.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .btns .sm{flex:1;padding:8px}
-.tw{display:flex;gap:8px;margin:0 0 12px}.tw button{flex:1;min-height:48px;font-size:18px;font-weight:600;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.tw{display:flex;gap:8px;margin:0 0 14px}
+.tw button{flex:1;min-height:48px;font-size:18px;font-weight:800;border:2px solid var(--line);border-radius:999px;background:var(--bg)}
+#say{color:var(--acc);font-weight:800;font-size:14px;min-height:20px}
 .hide{display:none!important}
 </style>
 </head>
 <body>
+<div class="banner">Keep time. Build speed.</div>
 <main>
-<h1>Drum Practice Metronome</h1>
+<h1>Drum practice <em>metronome</em></h1>
 
 <div class="card disp">
   <div id="bpm">60</div>
   <div id="info">Stopped</div>
+  <div id="say" aria-live="polite"></div>
   <div id="beats"></div>
+  <div id="viz" class="hide" aria-label="Bar progress"></div>
   <div class="tw" data-m="fixed" role="group" aria-label="Adjust tempo"><button data-d="-10" aria-label="Decrease tempo by 10">-10</button><button data-d="-5" aria-label="Decrease tempo by 5">-5</button><button data-d="5" aria-label="Increase tempo by 5">+5</button><button data-d="10" aria-label="Increase tempo by 10">+10</button></div>
   <button id="go">Start</button>
 </div>
@@ -76,6 +94,8 @@ input,select,textarea{font:inherit;font-size:16px;padding:9px;border:1px solid v
     <label>Beats per bar<input id="bpb" type="number" min="1" max="16" value="4"></label>
   </div>
   <div class="row" data-m="pyr routine"><input id="loop" type="checkbox"><label for="loop">Repeat until stopped</label></div>
+  <div class="row" data-m="pyr routine"><input id="annbpm" type="checkbox" checked><label for="annbpm">Announce each BPM change before its first bar</label></div>
+  <div class="btns" data-m="pyr routine"><button class="sm" id="testv">Test voice</button></div>
   <div id="plan"></div>
 </div>
 
@@ -141,13 +161,14 @@ function levels(s, p, st){
 }
 
 function buildSteps(){
+  const ann = $('annbpm').checked;
   if (mode === 'fixed'){
     const n = num('bars',0,999,8);
     return [{bpm:num('tempo',20,300,60), bars:n === 0 ? Infinity : n}];
   }
   if (mode === 'pyr'){
     const b = num('bps',1,99,4);
-    return levels(num('tempo',20,300,60), num('peak',20,300,120), num('step',1,100,10)).map(v => ({bpm:v, bars:b}));
+    return levels(num('tempo',20,300,60), num('peak',20,300,120), num('step',1,100,10)).map(v => ({bpm:v, bars:b, say:ann ? String(v) : undefined}));
   }
   const out = [];
   segs.forEach(s => {
@@ -155,11 +176,22 @@ function buildSteps(){
     const list = s.kind === 'pyr'
       ? levels(clamp(s.bpm,20,300,60), clamp(s.peak,20,300,120), clamp(s.step,1,100,10)).map(v => ({bpm:v, bars:clamp(s.bps,1,99,4)}))
       : [{bpm:clamp(s.bpm,20,300,60), bars:clamp(s.bars,1,999,8)}];
-    list.forEach((x, i) => { x.label = label; if (i === 0 && label) x.say = label; out.push(x); });
+    list.forEach((x, i) => { x.label = label; if (s.kind === 'pyr' && ann) x.say = (i === 0 && label ? label + ', ' : '') + x.bpm; else if (i === 0 && label) x.say = label; out.push(x); });
   });
   return out;
 }
 
+let totalBars = Infinity, lastCur = -1;
+function renderViz(st){
+  const v = $('viz'); v.innerHTML = ''; lastCur = -1;
+  const tot = st.reduce((a, x) => a + x.bars, 0);
+  totalBars = tot;
+  if (!isFinite(tot) || tot > 400 || !tot){ v.className = 'hide'; return; }
+  v.className = tot > 120 ? 'small' : '';
+  const f = document.createDocumentFragment();
+  st.forEach((x, k) => { for (let i = 0; i < x.bars; i++){ const d = document.createElement('div'); d.className = 'b' + (i === 0 && k > 0 ? ' gap' : ''); f.appendChild(d); } });
+  v.appendChild(f);
+}
 function updatePlan(){
   const bpb = num('bpb',1,16,4), st = buildSteps();
   const dots = $('beats');
@@ -175,6 +207,7 @@ function updatePlan(){
     t = mode === 'pyr' ? st.map(x => x.bpm).join(' > ') + '  (' + total + ' bars)' : segs.length + ' segments, ' + total + ' bars in total.';
   }
   $('plan').textContent = t;
+  if (!running) renderViz(st);
   if (!running && st.length) $('bpm').textContent = st[0].bpm;
 }
 
@@ -246,19 +279,27 @@ function sound(kind, t, high){
   });
 }
 
+let sayT;
+function showSay(t){ $('say').textContent = t; clearTimeout(sayT); sayT = setTimeout(() => { $('say').textContent = ''; }, 4000); }
 function speak(text){
+  if (!text) return;
+  showSay('Announcing: ' + text);
   try {
-    if (!('speechSynthesis' in window) || !text) return;
-    const u = new SpeechSynthesisUtterance(text);
+    if (!('speechSynthesis' in window)){ showSay('Speech not supported: ' + text); return; }
+    const ss = window.speechSynthesis;
+    if (ss.paused) ss.resume();
+    const u = new SpeechSynthesisUtterance(String(text));
+    u.lang = 'en-GB';
     u.volume = parseFloat($('vol').value);
-    speechSynthesis.speak(u);
-  } catch (e) {}
+    u.onerror = e => showSay('Speech error (' + (e && e.error ? e.error : 'unknown') + '): ' + text);
+    ss.speak(u);
+  } catch (e) { showSay('Speech error: ' + text); }
 }
 
 function playBeat(t){
   const tone = $('tone').value, bt = $('btone').value, s = steps[stepIdx];
   if (beat === 0) sound(bt === 'auto' ? tone : bt, t, true); else sound(tone, t, false);
-  queue.push({t, beat, bpm:s.bpm, step:stepIdx, bars:s.bars, bar:barInStep, label:s.label});
+  queue.push({t, beat, n:barCount, bpm:s.bpm, step:stepIdx, bars:s.bars, bar:barInStep, label:s.label});
 }
 
 function advance(){
@@ -289,8 +330,13 @@ function draw(){
   if (ev){
     [...$('beats').children].forEach((d, i) => d.classList.toggle('on', i === ev.beat));
     $('bpm').textContent = ev.bpm;
-    const of = ev.bars === Infinity ? '' : ' of ' + ev.bars;
-    $('info').textContent = (ev.label ? ev.label + '  |  ' : '') + 'Bar ' + (ev.bar + 1) + of + (mode === 'fixed' ? '' : '  |  Step ' + (ev.step + 1) + '/' + steps.length);
+    const fin = isFinite(totalBars), cur = fin ? ev.n % totalBars : ev.n;
+    if (fin && cur !== lastCur){
+      const kids = $('viz').children;
+      for (let i = 0; i < kids.length; i++){ kids[i].classList.toggle('p', i < cur); kids[i].classList.toggle('c', i === cur); }
+      lastCur = cur;
+    }
+    $('info').textContent = (ev.label ? ev.label + '  |  ' : '') + 'Bar ' + (cur + 1) + (fin ? ' of ' + totalBars + '  |  ' + (totalBars - cur - 1) + ' left' : '') + (mode === 'fixed' ? '' : '  |  Step ' + (ev.step + 1) + '/' + steps.length);
   }
   if (finished && now >= endTime){ stop(true); return; }
   raf = requestAnimationFrame(draw);
@@ -334,13 +380,13 @@ function setupAudio(){
 function start(){
   steps = buildSteps();
   if (!steps.length) return;
+  renderViz(steps);
   setupAudio();
   if (ctx.state !== 'running') ctx.resume();
-  try { if ('speechSynthesis' in window){ speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance('')); } } catch (e) {}
   master.gain.value = parseFloat($('vol').value);
   beat = 0; barInStep = 0; stepIdx = 0; barCount = 0; queue = []; speakQ = []; finished = false;
   const now = ctx.currentTime;
-  if (steps[0].say){ speakQ.push({t:now + 0.1, say:steps[0].say}); nextTime = now + LEAD + 0.1; }
+  if (steps[0].say){ speak(steps[0].say); nextTime = now + LEAD + 0.1; }
   else nextTime = now + 0.1;
   running = true;
   $('go').textContent = 'Stop';
@@ -426,6 +472,7 @@ $('rimp').onclick = () => {
 
 /* Wiring */
 $('go').onclick = () => running ? stop(false) : start();
+$('testv').onclick = () => speak('Seventy');
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 $('vol').oninput = () => { if (master) master.gain.value = parseFloat($('vol').value); };
 function setLiveTempo(v){
