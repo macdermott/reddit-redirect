@@ -45,6 +45,7 @@ input,select,textarea{font:inherit;font-size:16px;padding:9px;border:1px solid v
 .sb .sm{flex:1;padding:6px}
 .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .btns .sm{flex:1;padding:8px}
+.tw{display:flex;gap:8px;margin:0 0 12px}.tw button{flex:1;min-height:48px;font-size:18px;font-weight:600;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .hide{display:none!important}
 </style>
 </head>
@@ -56,6 +57,7 @@ input,select,textarea{font:inherit;font-size:16px;padding:9px;border:1px solid v
   <div id="bpm">60</div>
   <div id="info">Stopped</div>
   <div id="beats"></div>
+  <div class="tw" data-m="fixed" role="group" aria-label="Adjust tempo"><button data-d="-10" aria-label="Decrease tempo by 10">-10</button><button data-d="-5" aria-label="Decrease tempo by 5">-5</button><button data-d="5" aria-label="Increase tempo by 5">+5</button><button data-d="10" aria-label="Increase tempo by 10">+10</button></div>
   <button id="go">Start</button>
 </div>
 
@@ -426,7 +428,18 @@ $('rimp').onclick = () => {
 $('go').onclick = () => running ? stop(false) : start();
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 $('vol').oninput = () => { if (master) master.gain.value = parseFloat($('vol').value); };
-['tempo','bars','peak','step','bps','bpb'].forEach(id => $(id).addEventListener('input', () => { if (!running) updatePlan(); }));
+function setLiveTempo(v){
+  v = Math.min(300, Math.max(20, v));
+  $('tempo').value = v;
+  if (running && mode === 'fixed' && steps[0]) steps[0].bpm = v;
+  $('bpm').textContent = v;
+  if (!running) updatePlan();
+}
+document.querySelectorAll('.tw button').forEach(b => b.onclick = () => setLiveTempo(num('tempo',20,300,60) + parseInt(b.dataset.d, 10)));
+['tempo','bars','peak','step','bps','bpb'].forEach(id => $(id).addEventListener('input', () => {
+  if (!running) { updatePlan(); return; }
+  if (id === 'tempo' && mode === 'fixed' && steps[0] && parseInt($('tempo').value, 10) >= 20) steps[0].bpm = num('tempo',20,300,60);
+}));
 $('tone').onchange = () => { if (ctx && !running) sound($('tone').value, ctx.currentTime + 0.01, false); };
 if (!('speechSynthesis' in window)) $('speechNote').classList.remove('hide');
 renderSegs(); refreshList(); setMode('fixed'); initStore();
